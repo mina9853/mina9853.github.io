@@ -132,20 +132,23 @@
         outline-offset: 3px;
       }
 
-      .email-copy-status:not(:empty) {
-        margin-inline-start: 0.5rem;
+      .copy-status {
         color: var(--muted);
         font-size: 0.875rem;
       }
 
-      .email-copy-confirmation {
-        animation: email-copy-fade 2s linear both;
+      .profile-email .copy-status:not(:empty) {
+        margin-inline-start: 0.5rem;
       }
 
-      @keyframes email-copy-fade {
+      .copy-confirmation {
+        animation: copy-confirmation-fade 2s linear both;
+      }
+
+      @keyframes copy-confirmation-fade {
         from,
         to {
-          opacity: var(--email-copy-fade-opacity, 0);
+          opacity: var(--copy-fade-opacity, 0);
         }
 
         25%,
@@ -155,8 +158,8 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .email-copy-confirmation {
-          --email-copy-fade-opacity: 1;
+        .copy-confirmation {
+          --copy-fade-opacity: 1;
         }
       }
 
@@ -284,6 +287,14 @@
         font-size: 1rem;
       }
 
+      .publication-dialog-actions {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+      }
+
       .publication-overview-dialog {
         width: min(50rem, calc(100% - 2rem));
       }
@@ -302,6 +313,7 @@
       .publication-overview-summary {
         margin: 0.75rem 0 0;
         font-size: 0.875rem;
+        font-weight: 700;
       }
 
       .publication-bibtex {
@@ -345,7 +357,7 @@
           </p>
           <p class="profile-email">
             <button type="button" id="copy-email" class="email-copy" title="Copy email address">mina9853@unist.ac.kr</button>
-            <span id="email-copy-status" class="email-copy-status" role="status"></span>
+            <span id="email-copy-status" class="copy-status" role="status"></span>
           </p>
           <p class="profile-intro">My research focuses on parameter merging of deep neural networks.</p>
           <ul class="profile-links" role="list" aria-label="External profiles">
@@ -396,7 +408,9 @@
           <dialog id="prime-bibtex" class="publication-dialog" aria-labelledby="prime-bibtex-title">
             <div class="publication-dialog-header">
               <h4 id="prime-bibtex-title" class="publication-dialog-title">BibTeX</h4>
-              <form method="dialog">
+              <form method="dialog" class="publication-dialog-actions">
+                <span class="copy-status" role="status"></span>
+                <button type="button" class="publication-action publication-copy" aria-label="Copy BibTeX">Copy</button>
                 <button type="submit" class="publication-action" autofocus>Close</button>
               </form>
             </div>
@@ -440,9 +454,9 @@
               height="501"
             />
             <p class="publication-overview-summary">
-              <strong>TLDR</strong> PRIME uses singular value decomposition (SVD) to split each task vector into an ultra-low-rank principal component
-              and a residual. It whitens and merges the principal components, then merges the residuals separately and projects that update onto the
-              orthogonal complement of the principal subspace before adding it back.
+              PRIME uses singular value decomposition (SVD) to split each task vector into an ultra-low-rank principal component and a residual. It
+              whitens and merges the principal components, then merges the residuals separately and projects that update onto the orthogonal
+              complement of the principal subspace before adding it back.
             </p>
           </dialog>
         </article>
@@ -475,7 +489,9 @@
           <dialog id="alphamerging-bibtex" class="publication-dialog" aria-labelledby="alphamerging-bibtex-title">
             <div class="publication-dialog-header">
               <h4 id="alphamerging-bibtex-title" class="publication-dialog-title">BibTeX</h4>
-              <form method="dialog">
+              <form method="dialog" class="publication-dialog-actions">
+                <span class="copy-status" role="status"></span>
+                <button type="button" class="publication-action publication-copy" aria-label="Copy BibTeX">Copy</button>
                 <button type="submit" class="publication-action" autofocus>Close</button>
               </form>
             </div>
@@ -502,9 +518,9 @@
               height="591"
             />
             <p class="publication-overview-summary">
-              <strong>TLDR</strong> For each target task, AlphaMerging uses two rounds of singular value decomposition (SVD) to identify the dominant
-              subspace of the other tasks’ vectors. It then projects the target vector onto that subspace’s orthogonal complement and passes the
-              projected vectors to an existing model-merging method.
+              For each target task, AlphaMerging uses two rounds of singular value decomposition (SVD) to identify the dominant subspace of the other
+              tasks’ vectors. It then projects the target vector onto that subspace’s orthogonal complement and passes the projected vectors to an
+              existing model-merging method.
             </p>
           </dialog>
         </article>
@@ -519,27 +535,49 @@
       const emailCopyButton = document.getElementById("copy-email");
       const emailCopyStatus = document.getElementById("email-copy-status");
 
-      emailCopyButton.addEventListener("click", async () => {
-        emailCopyStatus.textContent = "";
-
+      async function copyText(source, status, fallbackMessage) {
+        const feedback = document.createElement("span");
+        status.replaceChildren(feedback);
         try {
-          await navigator.clipboard.writeText(emailCopyButton.textContent.trim());
-          const confirmation = document.createElement("span");
-          confirmation.className = "email-copy-confirmation";
-          confirmation.textContent = "Copied!";
-          confirmation.addEventListener("animationend", () => confirmation.remove(), { once: true });
-          emailCopyStatus.replaceChildren(confirmation);
+          await navigator.clipboard.writeText(source.textContent.trim());
         } catch {
+          if (!feedback.isConnected) {
+            return;
+          }
+
           const selection = window.getSelection();
           if (selection) {
             const range = document.createRange();
-            range.selectNodeContents(emailCopyButton);
+            range.selectNodeContents(source);
             selection.removeAllRanges();
             selection.addRange(range);
           }
-          emailCopyStatus.textContent = "Copy the email address manually.";
+          feedback.textContent = fallbackMessage;
+          return;
         }
+
+        feedback.addEventListener("animationend", () => feedback.remove(), { once: true });
+        feedback.className = "copy-confirmation";
+        feedback.textContent = "Copied!";
+      }
+
+      emailCopyButton.addEventListener("click", () => {
+        copyText(emailCopyButton, emailCopyStatus, "Copy the email address manually.");
       });
+
+      for (const button of document.querySelectorAll(".publication-copy")) {
+        const dialog = button.closest("dialog");
+        const citation = dialog.querySelector(".publication-bibtex code");
+        const status = dialog.querySelector(".copy-status");
+
+        button.addEventListener("click", () => {
+          copyText(citation, status, "Copy the BibTeX manually.");
+        });
+
+        dialog.addEventListener("close", () => {
+          status.textContent = "";
+        });
+      }
 
       for (const overview of document.querySelectorAll(".publication-overview-dialog")) {
         const card = overview.closest(".publication-card");
@@ -559,6 +597,30 @@
         const dialog = document.getElementById(button.getAttribute("aria-controls"));
         button.addEventListener("click", () => {
           dialog.showModal();
+        });
+      }
+
+      function isDialogBackdrop(event) {
+        if (event.target !== event.currentTarget) {
+          return false;
+        }
+
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+      }
+
+      for (const dialog of document.querySelectorAll(".publication-dialog")) {
+        let startedOnBackdrop = false;
+
+        dialog.addEventListener("pointerdown", (event) => {
+          startedOnBackdrop = isDialogBackdrop(event);
+        });
+
+        dialog.addEventListener("click", (event) => {
+          if (startedOnBackdrop && isDialogBackdrop(event)) {
+            dialog.close();
+          }
+          startedOnBackdrop = false;
         });
       }
     </script>

@@ -239,6 +239,7 @@ exclude:
   - package-lock.json
   - purgecss.config.js
   - README.md
+  - README.md.bak
   - readme_preview/
   - gems/
   - migrations/
