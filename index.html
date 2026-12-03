@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Profile, Publications &amp; Patents</title>
+    <title>Seungho Lee (이승호)</title>
     <style>
       :root {
         color-scheme: light;
@@ -76,7 +76,7 @@
       }
 
       h1 {
-        font-size: clamp(2.75rem, 7vw, 4rem);
+        font-size: clamp(2.25rem, 5vw, 3.5rem);
       }
 
       h2 {
@@ -100,24 +100,53 @@
         box-shadow: 0 0 0 1px var(--border);
       }
 
-      .profile-contact {
-        margin-top: 1rem;
-        font-style: normal;
+      .profile-name-ko {
+        display: inline-block;
+        color: var(--muted);
+        font-family: system-ui, sans-serif;
+        font-size: 0.55em;
       }
 
-      .profile-contact a {
-        color: var(--accent);
+      .profile-affiliation {
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+      }
+
+      .profile-email {
+        margin: 0.5rem 0 0;
         overflow-wrap: anywhere;
-        text-underline-offset: 0.2em;
+      }
+
+      .profile-intro {
+        margin: 1.125rem 0 0;
       }
 
       .profile-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.25rem 1.25rem;
-        margin: 0.375rem 0 0;
+        gap: 0.5rem;
+        margin: 0.875rem 0 0;
         padding: 0;
         list-style: none;
+      }
+
+      .profile-links a {
+        display: grid;
+        box-sizing: border-box;
+        width: 2.75rem;
+        height: 2.75rem;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+      }
+
+      .profile-links a:hover {
+        background: #eef1f4;
+      }
+
+      .profile-links a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
       .empty-state {
@@ -144,16 +173,27 @@
     <main>
       <section id="profile" class="profile" aria-labelledby="profile-heading">
         <div>
-          <h1 id="profile-heading">Profile</h1>
-          <address class="profile-contact">
-            <a href="mailto:mina9853@unist.ac.kr">mina9853@unist.ac.kr</a>
-            <ul class="profile-links">
-              <li><a href="https://github.com/mina9853">GitHub</a></li>
-              <li><a href="https://scholar.google.com/citations?user=Eh8IIPMAAAAJ">Google Scholar</a></li>
-            </ul>
-          </address>
+          <h1 id="profile-heading">Seungho Lee <span class="profile-name-ko" lang="ko">(이승호)</span></h1>
+          <p class="profile-affiliation">
+            Integrated M.S.–Ph.D. Student<br />
+            Graduate School of AI, UNIST
+          </p>
+          <p class="profile-email">mina9853@unist.ac.kr</p>
+          <p class="profile-intro">My research focuses on parameter merging of deep neural networks.</p>
+          <ul class="profile-links" role="list" aria-label="External profiles">
+            <li>
+              <a href="https://github.com/mina9853" aria-label="GitHub" title="GitHub">
+                <img src="assets/img/github-icon.png" alt="" width="22" height="22" />
+              </a>
+            </li>
+            <li>
+              <a href="https://scholar.google.com/citations?user=Eh8IIPMAAAAJ" aria-label="Google Scholar" title="Google Scholar">
+                <img src="assets/img/google-scholar-icon.png" alt="" width="22" height="22" />
+              </a>
+            </li>
+          </ul>
         </div>
-        <img class="profile-photo" src="assets/img/profile.webp" alt="Profile photo" width="354" height="472" />
+        <img class="profile-photo" src="assets/img/profile.webp" alt="Portrait of Seungho Lee" width="354" height="472" />
       </section>
 
       <section id="publications" aria-labelledby="publications-heading">
