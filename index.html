@@ -138,6 +138,28 @@
         font-size: 0.875rem;
       }
 
+      .email-copy-confirmation {
+        animation: email-copy-fade 2s linear both;
+      }
+
+      @keyframes email-copy-fade {
+        from,
+        to {
+          opacity: var(--email-copy-fade-opacity, 0);
+        }
+
+        25%,
+        50% {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .email-copy-confirmation {
+          --email-copy-fade-opacity: 1;
+        }
+      }
+
       .profile-intro {
         margin: 1.125rem 0 0;
       }
@@ -172,7 +194,6 @@
 
       .publication-card {
         box-sizing: border-box;
-        max-width: 41rem;
         margin-top: 0.625rem;
         padding: 0.625rem 0.875rem;
         border: 1px solid var(--border);
@@ -202,6 +223,10 @@
         flex-wrap: wrap;
         gap: 0.5rem;
         margin-top: 0.5rem;
+      }
+
+      .publication-overview-action {
+        margin-inline-start: auto;
       }
 
       .publication-action {
@@ -257,6 +282,21 @@
       .publication-dialog-title {
         margin: 0;
         font-size: 1rem;
+      }
+
+      .publication-overview-dialog {
+        width: min(50rem, calc(100% - 2rem));
+      }
+
+      .publication-overview-dialog .publication-dialog-header {
+        align-items: flex-start;
+      }
+
+      .publication-overview-figure {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: 0.75rem;
       }
 
       .publication-bibtex {
@@ -344,6 +384,14 @@
               Paper
             </a>
             <button type="button" class="publication-action" aria-haspopup="dialog" aria-controls="alphamerging-bibtex">BibTeX</button>
+            <button
+              type="button"
+              class="publication-action publication-overview-action"
+              aria-haspopup="dialog"
+              aria-controls="alphamerging-overview"
+            >
+              Overview
+            </button>
           </div>
           <dialog id="alphamerging-bibtex" class="publication-dialog" aria-labelledby="alphamerging-bibtex-title">
             <div class="publication-dialog-header">
@@ -361,6 +409,20 @@
     pages     = {2700-2709}
 }</code></pre>
           </dialog>
+          <dialog id="alphamerging-overview" class="publication-dialog publication-overview-dialog" aria-labelledby="alphamerging-overview-title">
+            <div class="publication-dialog-header">
+              <form method="dialog">
+                <button type="submit" class="publication-action" autofocus>Close</button>
+              </form>
+            </div>
+            <img
+              class="publication-overview-figure"
+              src="assets/img/publication_preview/alphamerging-overview.png"
+              alt="AlphaMerging identifies conflicting subspaces and projects the target task vector onto their orthogonal complement."
+              width="1542"
+              height="591"
+            />
+          </dialog>
         </article>
       </section>
 
@@ -372,20 +434,18 @@
     <script>
       const emailCopyButton = document.getElementById("copy-email");
       const emailCopyStatus = document.getElementById("email-copy-status");
-      let emailCopyTimer;
 
       emailCopyButton.addEventListener("click", async () => {
         emailCopyStatus.textContent = "";
 
         try {
           await navigator.clipboard.writeText(emailCopyButton.textContent.trim());
-          clearTimeout(emailCopyTimer);
-          emailCopyStatus.textContent = "Copied!";
-          emailCopyTimer = setTimeout(() => {
-            emailCopyStatus.textContent = "";
-          }, 3000);
+          const confirmation = document.createElement("span");
+          confirmation.className = "email-copy-confirmation";
+          confirmation.textContent = "Copied!";
+          confirmation.addEventListener("animationend", () => confirmation.remove(), { once: true });
+          emailCopyStatus.replaceChildren(confirmation);
         } catch {
-          clearTimeout(emailCopyTimer);
           const selection = window.getSelection();
           if (selection) {
             const range = document.createRange();
@@ -396,6 +456,20 @@
           emailCopyStatus.textContent = "Copy the email address manually.";
         }
       });
+
+      for (const overview of document.querySelectorAll(".publication-overview-dialog")) {
+        const card = overview.closest(".publication-card");
+        const title = card.querySelector(".publication-title").cloneNode(true);
+        title.id = overview.getAttribute("aria-labelledby");
+        overview.querySelector(".publication-dialog-header").prepend(title);
+
+        const figure = overview.querySelector(".publication-overview-figure");
+        figure.before(card.querySelector(".publication-authors").cloneNode(true), card.querySelector(".publication-venue").cloneNode(true));
+
+        const actions = card.querySelector(".publication-actions").cloneNode(true);
+        actions.querySelector(".publication-overview-action").remove();
+        overview.append(actions);
+      }
 
       for (const button of document.querySelectorAll('.publication-actions button[aria-haspopup="dialog"]')) {
         const dialog = document.getElementById(button.getAttribute("aria-controls"));
