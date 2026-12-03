@@ -299,6 +299,11 @@
         margin-top: 0.75rem;
       }
 
+      .publication-overview-summary {
+        margin: 0.75rem 0 0;
+        font-size: 0.875rem;
+      }
+
       .publication-bibtex {
         margin: 0.75rem 0 0;
         padding: 0.75rem;
@@ -368,6 +373,80 @@
       <section id="publications" aria-labelledby="publications-heading">
         <h2 id="publications-heading">Publications</h2>
         <article class="publication-card">
+          <h3 class="publication-title">PRIME: Ultra-Low-Rank Principal–Residual Model Merging</h3>
+          <p class="publication-authors">
+            <strong>Seung-Ho Lee</strong>, Kyungsu Lee, Bazarvaani Zuchi, Jeongmin Ahn, Insuk Seo, Donghyeon Jeon, Inho Kang, Seung-Hoon Na
+          </p>
+          <p class="publication-venue">ACL Findings 2026</p>
+          <div class="publication-actions">
+            <a
+              class="publication-action"
+              href="https://aclanthology.org/2026.findings-acl.168.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Paper (PDF, opens in a new tab)"
+            >
+              Paper
+            </a>
+            <button type="button" class="publication-action" aria-haspopup="dialog" aria-controls="prime-bibtex">BibTeX</button>
+            <button type="button" class="publication-action publication-overview-action" aria-haspopup="dialog" aria-controls="prime-overview">
+              Overview
+            </button>
+          </div>
+          <dialog id="prime-bibtex" class="publication-dialog" aria-labelledby="prime-bibtex-title">
+            <div class="publication-dialog-header">
+              <h4 id="prime-bibtex-title" class="publication-dialog-title">BibTeX</h4>
+              <form method="dialog">
+                <button type="submit" class="publication-action" autofocus>Close</button>
+              </form>
+            </div>
+            <pre class="publication-bibtex"><code>@inproceedings{lee-etal-2026-prime,
+    title = "{PRIME}: Ultra-Low-Rank Principal{--}Residual Model Merging",
+    author = "Lee, Seung-Ho  and
+      Lee, Kyungsu  and
+      Zuchi, Bazarvaani  and
+      Ahn, Jeongmin  and
+      Seo, Insuk  and
+      Jeon, Donghyeon  and
+      Kang, Inho  and
+      Na, Seung-Hoon",
+    editor = "Liakata, Maria  and
+      Moreira, Viviane P.  and
+      Zhang, Jiajun  and
+      Jurgens, David",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2026",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-acl.168/",
+    doi = "10.18653/v1/2026.findings-acl.168",
+    pages = "3415--3436",
+    ISBN = "979-8-89176-395-1",
+    abstract = "Model merging has emerged as an effective approach for integrating multiple task-specific fine-tuned models into a single unified model without requiring additional data-intensive training. A central challenge in model merging is to reduce task interference while preserving the task-specific capabilities of the original models. In this work, we propose PRIME, an ultra-low-rank principal-residual model merging framework that decomposes task vector merging into two complementary stages. First, ultra-low-rank principal task vector merging retains only a small fraction of singular vectors, effectively reducing task interference while preserving most of the task-specific performance. Second, orthogonal residual task vector merging incorporates the remaining components by projecting them onto the null space of the principal subspace, thereby avoiding interference while recovering additional task-relevant information. Extensive experiments on eight natural language processing tasks demonstrate that PRIME consistently outperforms existing model merging methods, achieving improvements of up to 1.18{\%} on T5 and 1.9{\%} on LLaMA-3.2-3B."
+}</code></pre>
+          </dialog>
+          <dialog id="prime-overview" class="publication-dialog publication-overview-dialog" aria-labelledby="prime-overview-title">
+            <div class="publication-dialog-header">
+              <form method="dialog">
+                <button type="submit" class="publication-action" autofocus>Close</button>
+              </form>
+            </div>
+            <img
+              class="publication-overview-figure"
+              src="assets/img/publication_preview/prime-overview.png"
+              alt="PRIME merges low-rank principal task vectors and adds an orthogonally projected residual update."
+              width="1377"
+              height="501"
+            />
+            <p class="publication-overview-summary">
+              <strong>TLDR</strong> PRIME uses singular value decomposition (SVD) to split each task vector into an ultra-low-rank principal component
+              and a residual. It whitens and merges the principal components, then merges the residuals separately and projects that update onto the
+              orthogonal complement of the principal subspace before adding it back.
+            </p>
+          </dialog>
+        </article>
+        <article class="publication-card">
           <h3 class="publication-title">
             AlphaMerging: Orthogonal Subspace Projection of Task Vectors to Reduce Task Interference for Multi-Task Model Merging
           </h3>
@@ -422,6 +501,11 @@
               width="1542"
               height="591"
             />
+            <p class="publication-overview-summary">
+              <strong>TLDR</strong> For each target task, AlphaMerging uses two rounds of singular value decomposition (SVD) to identify the dominant
+              subspace of the other tasks’ vectors. It then projects the target vector onto that subspace’s orthogonal complement and passes the
+              projected vectors to an existing model-merging method.
+            </p>
           </dialog>
         </article>
       </section>
