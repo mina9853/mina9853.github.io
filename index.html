@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Profile, Publications &amp; Patents</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --background: #fcfcfa;
+        --text: #20252d;
+        --muted: #555e6a;
+        --accent: #285987;
+        --border: #dadfe4;
+        --gutter: clamp(1.25rem, 5vw, 2.5rem);
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font: 1rem / 1.65 system-ui, sans-serif;
+      }
+
+      header {
+        border-bottom: 1px solid var(--border);
+      }
+
+      nav,
+      main {
+        max-width: 45rem;
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem clamp(1rem, 5vw, 2rem);
+        padding-block: 0.75rem;
+      }
+
+      nav a {
+        padding-block: 0.375rem;
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      nav a:hover,
+      nav a:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+
+      main {
+        padding-block: clamp(2rem, 7vw, 4.5rem);
+      }
+
+      section {
+        scroll-margin-top: 1.5rem;
+      }
+
+      section + section {
+        margin-top: 2.25rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-family: Georgia, serif;
+        font-weight: 500;
+        line-height: 1.15;
+      }
+
+      h1 {
+        font-size: clamp(2.75rem, 7vw, 4rem);
+      }
+
+      h2 {
+        font-size: clamp(1.75rem, 4vw, 2.25rem);
+      }
+
+      .empty-state {
+        margin: 0.65rem 0 0;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Sections">
+        <a href="#profile">Profile</a>
+        <a href="#publications">Publications</a>
+        <a href="#patents">Patents</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="profile" aria-labelledby="profile-heading">
+        <h1 id="profile-heading">Profile</h1>
+        <p class="empty-state">Biography pending.</p>
+      </section>
+
+      <section id="publications" aria-labelledby="publications-heading">
+        <h2 id="publications-heading">Publications</h2>
+        <p class="empty-state">No publications listed.</p>
+      </section>
+
+      <section id="patents" aria-labelledby="patents-heading">
+        <h2 id="patents-heading">Patents</h2>
+        <p class="empty-state">No patents listed.</p>
+      </section>
+    </main>
+  </body>
+</html>
