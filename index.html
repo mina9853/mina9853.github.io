@@ -278,7 +278,7 @@
       .publication-dialog,
       .publication-dialog::backdrop {
         opacity: 0;
-        transition: opacity 0.5s ease;
+        transition: opacity 1s ease-in-out;
       }
 
       .publication-dialog.is-visible,
@@ -366,7 +366,7 @@
     </header>
 
     <main>
-      <section id="profile" class="profile" aria-labelledby="profile-heading">
+      <section id="profile" class="profile" aria-labelledby="profile-heading" tabindex="-1">
         <div>
           <h1 id="profile-heading">Seungho Lee</h1>
           <p class="profile-affiliation">
@@ -400,7 +400,7 @@
         <img class="profile-photo" src="assets/img/profile.webp" alt="Portrait of Seungho Lee" width="354" height="472" />
       </section>
 
-      <section id="publications" aria-labelledby="publications-heading">
+      <section id="publications" aria-labelledby="publications-heading" tabindex="-1">
         <h2 id="publications-heading">Publications</h2>
         <article class="publication-card">
           <h3 class="publication-title">PRIME: Ultra-Low-Rank Principal–Residual Model Merging</h3>
@@ -544,12 +544,88 @@
         </article>
       </section>
 
-      <section id="patents" aria-labelledby="patents-heading">
+      <section id="patents" aria-labelledby="patents-heading" tabindex="-1">
         <h2 id="patents-heading">Patents</h2>
         <p class="empty-state">No patents listed.</p>
       </section>
     </main>
     <script>
+      const sectionScrollDuration = 1000;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let sectionScrollFrame = 0;
+
+      function cancelSectionScroll() {
+        cancelAnimationFrame(sectionScrollFrame);
+        sectionScrollFrame = 0;
+      }
+
+      function scrollToSection(section) {
+        if (reducedMotion.matches) {
+          section.scrollIntoView();
+          section.focus({ preventScroll: true });
+          return;
+        }
+
+        const start = window.scrollY;
+        const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const destination = Math.max(0, Math.min(maxScroll, start + section.getBoundingClientRect().top - margin));
+
+        if (Math.abs(destination - start) < 1) {
+          section.focus({ preventScroll: true });
+          return;
+        }
+
+        const startedAt = performance.now();
+
+        function animateScroll(now) {
+          const progress = Math.max(0, Math.min(1, (now - startedAt) / sectionScrollDuration));
+          const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+          window.scrollTo({ top: start + (destination - start) * eased });
+
+          if (progress < 1) {
+            sectionScrollFrame = requestAnimationFrame(animateScroll);
+          } else {
+            sectionScrollFrame = 0;
+            section.focus({ preventScroll: true });
+          }
+        }
+
+        sectionScrollFrame = requestAnimationFrame(animateScroll);
+      }
+
+      for (const link of document.querySelectorAll('header nav a[href^="#"]')) {
+        link.addEventListener("click", (event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+          }
+
+          cancelSectionScroll();
+          const section = document.getElementById(link.hash.slice(1));
+          if (!section) {
+            return;
+          }
+
+          event.preventDefault();
+          if (window.location.hash) {
+            const pageUrl = new URL(window.location.href);
+            pageUrl.hash = "";
+            history.replaceState(history.state, "", pageUrl);
+          }
+          scrollToSection(section);
+        });
+      }
+
+      window.addEventListener("wheel", cancelSectionScroll, { passive: true });
+      window.addEventListener("touchmove", cancelSectionScroll, { passive: true });
+      window.addEventListener("popstate", cancelSectionScroll);
+      window.addEventListener("hashchange", cancelSectionScroll);
+      window.addEventListener("keydown", (event) => {
+        if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"].includes(event.key)) {
+          cancelSectionScroll();
+        }
+      });
+
       const emailCopyButton = document.getElementById("copy-email");
       const emailCopyStatus = document.getElementById("email-copy-status");
 
