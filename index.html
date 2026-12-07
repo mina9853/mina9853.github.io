@@ -275,6 +275,24 @@
         background: rgba(32, 37, 45, 0.4);
       }
 
+      .publication-dialog,
+      .publication-dialog::backdrop {
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+
+      .publication-dialog.is-visible,
+      .publication-dialog.is-visible::backdrop {
+        opacity: 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .publication-dialog,
+        .publication-dialog::backdrop {
+          transition: none;
+        }
+      }
+
       .publication-dialog-header {
         display: flex;
         align-items: center;
@@ -597,7 +615,22 @@
         const dialog = document.getElementById(button.getAttribute("aria-controls"));
         button.addEventListener("click", () => {
           dialog.showModal();
+          // Establish the transparent state before transitioning to full opacity.
+          dialog.getBoundingClientRect();
+          dialog.classList.add("is-visible");
         });
+      }
+
+      async function closePublicationDialog(dialog) {
+        if (!dialog.classList.contains("is-visible")) {
+          return;
+        }
+
+        dialog.classList.remove("is-visible");
+        dialog.inert = true;
+        await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+        dialog.close();
+        dialog.inert = false;
       }
 
       function isDialogBackdrop(event) {
@@ -612,13 +645,23 @@
       for (const dialog of document.querySelectorAll(".publication-dialog")) {
         let startedOnBackdrop = false;
 
+        dialog.addEventListener("cancel", (event) => {
+          event.preventDefault();
+          closePublicationDialog(dialog);
+        });
+
+        dialog.querySelector('form[method="dialog"]').addEventListener("submit", (event) => {
+          event.preventDefault();
+          closePublicationDialog(dialog);
+        });
+
         dialog.addEventListener("pointerdown", (event) => {
           startedOnBackdrop = isDialogBackdrop(event);
         });
 
         dialog.addEventListener("click", (event) => {
           if (startedOnBackdrop && isDialogBackdrop(event)) {
-            dialog.close();
+            closePublicationDialog(dialog);
           }
           startedOnBackdrop = false;
         });
