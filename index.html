@@ -278,7 +278,7 @@
       .publication-dialog,
       .publication-dialog::backdrop {
         opacity: 0;
-        transition: opacity 1s ease-in-out;
+        transition: opacity 0.5s ease-in-out;
       }
 
       .publication-dialog.is-visible,
@@ -550,7 +550,7 @@
       </section>
     </main>
     <script>
-      const sectionScrollDuration = 1000;
+      const sectionScrollDuration = 500;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       let sectionScrollFrame = 0;
 
